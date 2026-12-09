@@ -17,12 +17,11 @@
       var theme = saved ? saved : (prefersDark ? 'dark' : 'light');
       document.documentElement.setAttribute('data-theme', theme);
       document.documentElement.className = theme;
-      if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-        document.documentElement.classList.add('anim-ready');
-      }
+      document.documentElement.setAttribute('data-anim', 'on');
     } catch(e) {
       document.documentElement.setAttribute('data-theme', 'dark');
       document.documentElement.className = 'dark';
+      document.documentElement.setAttribute('data-anim', 'on');
     }
   })();
 </script>
@@ -504,25 +503,24 @@ nav sup { color: var(--cyan-dark); font-size: 10px; margin-left: 3px; font-weigh
 .name.done .o .ch:hover { -webkit-text-stroke-color: #0284c7 !important; }
 :root[data-theme="dark"] .name.done .o .ch:hover { -webkit-text-stroke-color: #f8fafc !important; }
 
-/* ===== Bidirectional Scroll Choreography (Down & Up) ===== */
-/* Direction-aware offset: slides up from below when scrolling down, slides down from above when scrolling up */
-html { --rv-y: 48px; }
-html[data-sdir="up"] { --rv-y: -38px; }
+/* ===== Bidirectional Scroll Choreography (Down & Up — Works Regardless of OS Reduced-Motion) ===== */
+html { --rv-y: 72px; }
+html[data-sdir="up"] { --rv-y: -62px; }
 
 /* Reveal base */
-html.anim-ready .rv {
+html[data-anim="on"] .rv {
   opacity: 0;
-  transform: translate3d(0, var(--rv-y), 0) scale(.98);
-  transition: opacity .8s var(--ease), transform .85s var(--ease), filter .95s var(--ease), letter-spacing 1.2s var(--ease);
-  transition-delay: calc(var(--i, 0) * 75ms);
+  transform: translate3d(0, var(--rv-y), 0) scale(.95);
+  transition: opacity .85s var(--ease), transform .95s var(--ease), filter 1s var(--ease), letter-spacing 1.2s var(--ease);
+  transition-delay: calc(var(--i, 0) * 90ms);
   will-change: transform, opacity;
 }
-html.anim-ready .rv.in {
+html[data-anim="on"] .rv.in {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
 }
 
-/* Section Titles with kinetic blur + underline draw */
+/* Section Titles with kinetic blur + glowing underline draw */
 .title {
   position: relative;
   text-align: center;
@@ -535,14 +533,14 @@ html.anim-ready .rv.in {
 .title::after {
   content: "";
   display: block;
-  width: 56px;
+  width: 68px;
   height: 3px;
   border-radius: 3px;
   background: linear-gradient(90deg, var(--cyan), var(--cyan-dark));
   margin: 12px auto 0;
   transform: scaleX(0);
   transform-origin: center;
-  transition: transform .85s .18s var(--ease);
+  transition: transform .95s .15s var(--ease);
 }
 .svc .title::after {
   margin-left: 0;
@@ -551,43 +549,46 @@ html.anim-ready .rv.in {
 .title.in::after {
   transform: scaleX(1);
 }
-html.anim-ready .title.rv {
-  filter: blur(12px);
-  letter-spacing: .18em;
+html[data-anim="on"] .title.rv {
+  filter: blur(14px);
+  letter-spacing: .24em;
 }
-html.anim-ready .title.rv.in {
+html[data-anim="on"] .title.rv.in {
   filter: blur(0px);
   letter-spacing: -.02em;
 }
 
-/* Project Cards: staggered 3D entrance + parallax thumb */
-html.anim-ready .card.s-card {
+/* Project Cards: dramatic staggered 3D perspective entrance + live column parallax */
+.grid {
+  perspective: 1200px;
+}
+html[data-anim="on"] .card.s-card {
   opacity: 0;
-  transform: translate3d(var(--cx, 0px), var(--rv-y), 0) scale(.94);
-  transition: opacity .8s var(--ease), transform .85s var(--ease), border-color .3s, box-shadow .35s;
-  transition-delay: calc(var(--ci, 0) * 85ms);
+  transform: translate3d(var(--cx, 0px), var(--rv-y), 0) scale(.89) rotateX(8deg);
+  transition: opacity .85s var(--ease), transform .95s cubic-bezier(.16, 1, .3, 1), border-color .3s, box-shadow .35s;
+  transition-delay: calc(var(--ci, 0) * 120ms);
   will-change: transform, opacity;
 }
-html.anim-ready .card.s-card:nth-child(odd) { --cx: -18px; }
-html.anim-ready .card.s-card:nth-child(even) { --cx: 18px; }
-html.anim-ready .card.s-card.in {
+html[data-anim="on"] .card.s-card:nth-child(odd) { --cx: -36px; }
+html[data-anim="on"] .card.s-card:nth-child(even) { --cx: 36px; }
+html[data-anim="on"] .card.s-card.in {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-  transition-delay: calc(var(--ci, 0) * 70ms);
+  transform: translate3d(0, var(--cy, 0px), 0) scale(1) rotateX(0deg);
+  transition-delay: calc(var(--ci, 0) * 110ms);
 }
-html.anim-ready .card.s-card.in:hover {
-  transform: translate3d(0, -7px, 0) scale(1.012);
+html[data-anim="on"] .card.s-card.in:hover {
+  transform: translate3d(0, calc(var(--cy, 0px) - 8px), 0) scale(1.018) rotateX(0deg);
   transition-delay: 0ms;
 }
 .thumb {
-  background-size: 108% auto;
+  background-size: 112% auto;
   transition: background-size .65s var(--ease);
 }
 .card:hover .thumb {
-  background-size: 115% auto;
+  background-size: 120% auto;
 }
 
-/* Capabilities Accordion Rows: staggered slide + border draw */
+/* Capabilities Accordion Rows: staggered horizontal glide + cyan line draw */
 .row::after {
   content: "";
   position: absolute;
@@ -595,26 +596,26 @@ html.anim-ready .card.s-card.in:hover {
   right: 0;
   bottom: 0;
   height: 1px;
-  background: linear-gradient(90deg, var(--cyan), var(--line) 45%);
+  background: linear-gradient(90deg, var(--cyan), var(--line) 55%);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform .9s var(--ease);
-  transition-delay: calc(var(--ri, 0) * 80ms + 120ms);
+  transition: transform 1s var(--ease);
+  transition-delay: calc(var(--ri, 0) * 90ms + 140ms);
   pointer-events: none;
 }
 .row.in::after { transform: scaleX(1); }
 .row.open::after { opacity: 0; }
-html.anim-ready .row.s-row {
+html[data-anim="on"] .row.s-row {
   opacity: 0;
-  transform: translate3d(-28px, calc(var(--rv-y) * 0.55), 0);
-  transition-delay: calc(var(--ri, 0) * 75ms);
+  transform: translate3d(-52px, calc(var(--rv-y) * 0.6), 0);
+  transition-delay: calc(var(--ri, 0) * 85ms);
 }
-html.anim-ready .row.s-row.in {
+html[data-anim="on"] .row.s-row.in {
   opacity: 1;
   transform: translate3d(0, 0, 0);
 }
 
-/* Education & Journey Rows: staggered reveal + animated line wipe */
+/* Education & Journey Rows: staggered glide + animated line wipe */
 .job {
   border-bottom: 1px solid transparent !important;
 }
@@ -625,55 +626,42 @@ html.anim-ready .row.s-row.in {
   right: 0;
   bottom: 0;
   height: 1px;
-  background: linear-gradient(90deg, rgba(96, 193, 229, 0.5), var(--dark-line) 50%);
+  background: linear-gradient(90deg, rgba(96, 193, 229, 0.65), var(--dark-line) 55%);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform .9s var(--ease);
-  transition-delay: calc(var(--ji, 0) * 70ms + 120ms);
+  transition: transform 1s var(--ease);
+  transition-delay: calc(var(--ji, 0) * 75ms + 120ms);
 }
 .job.in::after { transform: scaleX(1); }
-html.anim-ready .job.s-job {
+html[data-anim="on"] .job.s-job {
   opacity: 0;
-  transform: translate3d(0, calc(var(--rv-y) * 0.7), 0);
-  transition: padding .5s var(--ease), opacity .75s var(--ease), transform .75s var(--ease);
-  transition-delay: calc(var(--ji, 0) * 70ms);
+  transform: translate3d(38px, calc(var(--rv-y) * 0.65), 0);
+  transition: padding .5s var(--ease), opacity .8s var(--ease), transform .85s cubic-bezier(.16, 1, .3, 1);
+  transition-delay: calc(var(--ji, 0) * 75ms);
 }
-html.anim-ready .job.s-job.in {
+html[data-anim="on"] .job.s-job.in {
   opacity: 1;
   transform: translate3d(0, 0, 0);
 }
-html.anim-ready .jobs:hover .job.s-job.in:not(:hover) {
+html[data-anim="on"] .jobs:hover .job.s-job.in:not(:hover) {
   opacity: .45;
   transition-delay: 0ms;
 }
 
 /* Filter Pop Animation */
 @keyframes cardPop {
-  from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.96); }
+  from { opacity: 0; transform: translate3d(0, 28px, 0) scale(.94); }
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 .card.pop {
   animation: cardPop .55s var(--ease) both;
-  animation-delay: calc(var(--pi, 0) * 60ms);
+  animation-delay: calc(var(--pi, 0) * 65ms);
 }
 
 @media (max-width: 768px) {
-  html.anim-ready .card.s-card:nth-child(odd),
-  html.anim-ready .card.s-card:nth-child(even) { --cx: 0px; }
+  html[data-anim="on"] .card.s-card:nth-child(odd),
+  html[data-anim="on"] .card.s-card:nth-child(even) { --cx: 0px; }
   .thumb { background-size: cover !important; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .name .ch { animation: none !important; transform: none !important; }
-  .wash { display: none !important; }
-  .portrait img { animation: none !important; }
-  .fade { animation: none !important; opacity: 1 !important; }
-  .rv, .card.s-card, .row.s-row, .job.s-job {
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
-  }
-  .title::after, .row::after, .job::after { transform: scaleX(1) !important; }
 }
 
 /* Work */
@@ -1619,25 +1607,24 @@ window.toggleTheme = toggleTheme;
       if (e.isIntersecting) {
         t.classList.add('in');
       } else {
-        /* Only reset once element is cleanly off-screen (> 65px buffer) so interactive clicks never flicker */
         var r = e.boundingClientRect;
-        if (r.bottom < -65 || r.top > window.innerHeight + 65) {
+        if (r.bottom < -30 || r.top > window.innerHeight + 30) {
           t.classList.remove('in');
         }
       }
     });
-  }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+  }, { threshold: 0.12, rootMargin: '-8% 0px -10% 0px' });
   revealTargets.forEach(function(el) { io.observe(el); });
 
-  /* Reset check on scroll so fast scrolling up/down always re-arms offscreen elements cleanly */
+  /* Reset check on scroll so scrolling down & up always visibly animates inside the active viewing zone */
   function syncOffscreen() {
     var vh = window.innerHeight;
     for (var i = 0; i < revealTargets.length; i++) {
       var el = revealTargets[i];
       var r = el.getBoundingClientRect();
-      if (r.top < vh * 0.94 && r.bottom > vh * 0.06) {
+      if (r.top < vh * 0.88 && r.bottom > vh * 0.10) {
         if (!el.classList.contains('in')) el.classList.add('in');
-      } else if (r.bottom < -70 || r.top > vh + 70) {
+      } else if (r.bottom < -30 || r.top > vh + 30) {
         if (el.classList.contains('in')) el.classList.remove('in');
       }
     }
@@ -1730,13 +1717,18 @@ window.toggleTheme = toggleTheme;
       }
     }
 
-    /* Project card thumbnail window parallax */
+    /* Project card thumbnail window parallax + subtle two-column depth offset */
     for (var t = 0; t < thumbs.length; t++) {
       var th = thumbs[t];
+      var card = th.parentNode;
       var tr = th.getBoundingClientRect();
-      if (tr.bottom > -50 && tr.top < vh + 50) {
+      if (tr.bottom > -80 && tr.top < vh + 80) {
         var ratio = Math.max(0, Math.min(1, (vh - tr.top) / (vh + tr.height)));
-        th.style.backgroundPosition = 'center ' + (25 + ratio * 50).toFixed(1) + '%';
+        th.style.backgroundPosition = 'center ' + (20 + ratio * 60).toFixed(1) + '%';
+        if (card && card.classList.contains('in')) {
+          var colShift = (t % 2 === 1 ? (0.5 - ratio) * 26 : (ratio - 0.5) * 14);
+          card.style.setProperty('--cy', colShift.toFixed(1) + 'px');
+        }
       }
     }
   }
@@ -1780,8 +1772,7 @@ window.toggleTheme = toggleTheme;
   });
 
   /* Magnetic hover on desktop buttons & social pills */
-  if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     $$('.btn, .socials a, .socials button, .theme-toggle-btn').forEach(function(el) {
       el.addEventListener('mousemove', function(e) {
         var r = el.getBoundingClientRect();
